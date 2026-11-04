@@ -100,10 +100,11 @@
     probe: 'Analyzing file', detect: 'Detecting silence', measure: 'Measuring loudness', encode: 'Encoding', verify: 'Verifying',
   }
 
+  // ETA clock starts at the encode phase: earlier phases (detect, loudness measure) would inflate the estimate.
   let startTime = 0
   $effect(() => {
-    if (job.running && !startTime) startTime = Date.now()
-    if (!job.running) startTime = 0
+    if (job.running && job.phase === 'encode' && !startTime) startTime = Date.now()
+    if (!job.running || job.phase !== 'encode') startTime = 0
   })
 
   function etaSuffix(): string {
